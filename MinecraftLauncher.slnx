@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="MinecraftLauncher.vcxproj" />
+  <Project Path="MinecraftLauncher.vcxproj" Id="4eb78522-b898-4a68-9044-876c4a3e0b9e" />
 </Solution>
