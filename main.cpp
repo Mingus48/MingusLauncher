@@ -15,7 +15,6 @@ using std::cout;
 
 int main(){
 	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
-	cout << fs::current_path() << "\n";
 	downloadVersionList();
 	json manifest = getLatestManifest(false);
 	cout << manifest << "\n";

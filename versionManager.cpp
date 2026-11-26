@@ -13,6 +13,10 @@ using std::string;
 using std::vector;
 using std::cout;
 
+/// <summary>
+/// Still needs SHA1 comparison, JRE
+/// </summary>
+
 cpr::Url versionList = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 void downloadVersionList(){
@@ -53,19 +57,28 @@ json getLatestManifest(bool snapshot){
 }
 
 json getVersionManifest(string version){
+	//make sure version is a real version before creating files
 	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\versions");
+	if(!fs::directory_entry(version).exists()){
+		fs::create_directory(version);
+	}
+	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\versions\\" + version);
 	if(fs::directory_entry(version + ".json").exists()){
 		std::ifstream fin(version + ".json");
 		json manifest = json::parse(fin);
 		fin.close();
 		return manifest;
 	}else{
-		std::ifstream mainList("versionManifest.json");
+		std::ifstream mainList("C:\\Users\\Prahlad P\\C++\\test\\versions\\versionManifest.json");
 		json doc = json::parse(mainList);
 		mainList.close();
 		cpr::Url versionUrl = findVersion(version, doc);
 		std::ofstream fout(version + ".json");
 		cpr::Response r = cpr::Download(fout, versionUrl);
-		return json::parse(r.text);
+		fout.close();
+		std::ifstream fin(version + ".json");
+		json manifest = json::parse(fin);
+		fin.close();
+		return manifest;
 	}
 }
