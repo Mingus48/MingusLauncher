@@ -140,9 +140,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="useful.cpp" />
     <ClCompile Include="versionManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="useful.h" />
     <ClInclude Include="versionManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

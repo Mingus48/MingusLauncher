@@ -1,0 +1,55 @@
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <cpr/cpr.h>
+#include <string>
+#include <vector>
+#include <filesystem>
+#include <fstream>
+#include <openssl\sha.h>
+#include <sstream>
+
+namespace fs = std::filesystem;
+using json = nlohmann::json;
+using std::string;
+using std::vector;
+using std::cout;
+
+string hashFile(string fileName){
+	std::ifstream fin(fileName, std::ios::binary);
+	auto size = fs::file_size(fileName);
+	unsigned char hash[SHA_DIGEST_LENGTH];
+	vector<unsigned char> carry(size);
+	fin.read(reinterpret_cast<char*>(carry.data()), size);
+	SHA1(carry.data(), (int)size, hash);
+	std::ostringstream ss;
+	for(unsigned char c : hash){
+		ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<unsigned int>(c);
+	}
+	fin.close();
+	return ss.str();
+}
+
+string downloadToFile(string filePath, cpr::Url url, string hash){
+	//check for connection
+	std::ofstream fout(filePath + "1");
+	cpr::Response r = cpr::Download(fout, url);
+	fout.close();
+	if(hash != "none"){
+	string resultHash = hashFile(filePath + "1");
+		if(resultHash != hash){
+			//give error
+			int x = 0;
+			int y = 1 / x;
+		}
+	}
+	fs::rename(filePath + "1", filePath);
+	std::ifstream fin(filePath);
+	string output;
+	fin >> output;
+	fin.close();
+	return output;
+}
+
+string downloadToFile(string filePath, cpr::Url url){
+	return downloadToFile(filePath, url, "none");
+}

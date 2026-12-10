@@ -21,9 +21,15 @@
     <ClCompile Include="versionManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="useful.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="versionManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="useful.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
