@@ -14,6 +14,10 @@ using std::string;
 using std::vector;
 using std::cout;
 
+/// <summary>
+/// needs better download + errors
+/// </summary>
+
 string hashFile(string fileName){
 	std::ifstream fin(fileName, std::ios::binary);
 	auto size = fs::file_size(fileName);
@@ -31,7 +35,7 @@ string hashFile(string fileName){
 
 string downloadToFile(string filePath, cpr::Url url, string hash){
 	//check for connection
-	std::ofstream fout(filePath + "1");
+	std::ofstream fout(filePath + "1", std::ios::binary);
 	cpr::Response r = cpr::Download(fout, url);
 	fout.close();
 	if(hash != "none"){
@@ -43,11 +47,11 @@ string downloadToFile(string filePath, cpr::Url url, string hash){
 		}
 	}
 	fs::rename(filePath + "1", filePath);
-	std::ifstream fin(filePath);
-	string output;
-	fin >> output;
+	std::ifstream fin(filePath, std::ios::binary);
+	std::ostringstream output;
+	output << fin.rdbuf();
 	fin.close();
-	return output;
+	return output.str();
 }
 
 string downloadToFile(string filePath, cpr::Url url){

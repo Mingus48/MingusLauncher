@@ -15,7 +15,7 @@ using std::vector;
 using std::cout;
 
 /// <summary>
-/// Still needs SHA1 comparison, JRE
+/// Needs errors
 /// </summary>
 
 cpr::Url versionManifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -55,19 +55,29 @@ json versionManager::getVersionManifest(string version){
 	if(!fs::directory_entry(version).exists()){
 		fs::create_directory(version);
 	}
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\versions\\" + version);
+	fs::current_path(version);
+	json manifestWanted;
 
 	string hash = versionList[idx]["sha1"];
 	if(fs::directory_entry(version + ".json").exists() && hashFile(version + ".json") == hash){
 		std::ifstream fin(version + ".json");
 		json manifest = json::parse(fin);
 		fin.close();
-		return manifest;
+		manifestWanted = manifest;
 	}else{
 		string vUrl = versionList[idx]["url"];
 		cpr::Url versionUrl = vUrl;
-		return downloadToFile(version + ".json", versionUrl, hash);
+		manifestWanted = json::parse(downloadToFile(version + ".json", versionUrl, hash));
 	}
+
+	string jarUrl = manifestWanted["downloads"]["client"]["url"].get<string>();
+	string jarHash = manifestWanted["downloads"]["client"]["sha1"].get<string>();
+	if(!fs::directory_entry(version + ".jar").exists()){
+		downloadToFile(version + ".jar", jarUrl, jarHash);
+	} else if(hashFile(version + ".jar") != hash){
+		downloadToFile(version + ".jar", jarUrl, jarHash);
+	}
+	return manifestWanted;
 }
 
 int versionManager::findVersion(string version, vector<json> versionList){

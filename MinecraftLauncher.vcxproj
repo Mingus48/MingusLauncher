@@ -139,11 +139,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="assetManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="useful.cpp" />
     <ClCompile Include="versionManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="assetManager.h" />
     <ClInclude Include="useful.h" />
     <ClInclude Include="versionManager.h" />
   </ItemGroup>
