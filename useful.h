@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <cpr/cpr.h>
 
 std::string hashFile(std::string fileName);
 

@@ -5,8 +5,10 @@
 #include <string>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include "versionManager.h"
 #include "assetManager.h"
+#include "librarian.h"
 #include "useful.h"
 
 namespace fs = std::filesystem;
@@ -21,5 +23,7 @@ int main(){
 	json manifest = versionManager::getLatestManifest(false);
 	assetManager::downloadAssetIdx(manifest);
 	assetManager::downloadAssets(manifest);
+	librarian::setOS();
+	librarian::downloadLibraries(manifest);
 	return 0;
 }
