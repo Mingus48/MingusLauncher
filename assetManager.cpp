@@ -62,3 +62,19 @@ void assetManager::downloadAssets(json manifest){
 		}
 	}
 }
+
+void assetManager::downloadLoggingXML(json manifest){
+	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\assets");
+	if(!fs::directory_entry("log_configs").exists()){
+		fs::create_directory("log_configs");
+	}
+	fs::current_path("log_configs");
+	string name = manifest["logging"]["client"]["file"]["id"];
+	string url = manifest["logging"]["client"]["file"]["url"];
+	string hash = manifest["logging"]["client"]["file"]["sha1"];
+	if(!fs::directory_entry(name).exists()){
+		downloadToFile(name, url, hash);
+	} else if(hashFile(name) != hash){
+		downloadToFile(name, url, hash);
+	}
+}

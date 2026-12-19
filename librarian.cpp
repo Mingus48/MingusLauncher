@@ -12,6 +12,7 @@ using std::cout;
 
 /// <summary>
 /// Still needs an actual os finder
+/// Needs way better rules checking!!!
 /// </summary>
 
 string librarian::osType = "";

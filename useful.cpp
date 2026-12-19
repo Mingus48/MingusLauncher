@@ -39,9 +39,11 @@ string downloadToFile(string filePath, cpr::Url url, string hash){
 	cpr::Response r = cpr::Download(fout, url);
 	fout.close();
 	if(hash != "none"){
-	string resultHash = hashFile(filePath + "1");
+		string resultHash = hashFile(filePath + "1");
 		if(resultHash != hash){
 			//give error
+			cout << "File at " << filePath << " with url " << url << " had different hash\n";
+			cout << "Expected Hash: " << hash << "\nResult Hash: " << resultHash << "\n";
 			int x = 0;
 			int y = 1 / x;
 		}
