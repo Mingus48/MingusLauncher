@@ -17,7 +17,7 @@ Resources:
 Libraries used:
 
 Nlohmann JSON
-- Lisence: https://json.nlohmann.me/home/license/
+- License: https://json.nlohmann.me/home/license/
 
 CPR
-- Lisence: https://github.com/libcpr/cpr?tab=License-1-ov-file
+- License: https://github.com/libcpr/cpr?tab=License-1-ov-file
