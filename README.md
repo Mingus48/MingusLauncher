@@ -4,7 +4,20 @@ Mingus Launcher is a passion project of mine to create a Minecraft launcher. My 
 
 My goals are to create an application that can launch vanilla(normal) minecraft, and minecraft with mods that can be swapped in and out in an dedicated interface.
 
+Resources:
+- https://ryanccn.dev/posts/inside-a-minecraft-launcher/ (slightly outdated)
+- https://github.com/impliedgg/guides/blob/main/minecraft_oauth2_guide.md
+- https://gist.github.com/skyrising/95a8e6a7287634e097ecafa2f21c240f (has list of Minecraft Meta URLs)
+- minecraft.wiki pages:
+  - https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Game_files
+  - https://minecraft.wiki/w/Microsoft_authentication
+  - https://minecraft.wiki/w/Client.json
+  - https://minecraft.wiki/w/.minecraft
+
 Libraries used:
 
 Nlohmann JSON
 - Lisence: https://json.nlohmann.me/home/license/
+
+CPR
+- Lisence: https://github.com/libcpr/cpr?tab=License-1-ov-file
