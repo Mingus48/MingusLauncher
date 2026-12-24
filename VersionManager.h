@@ -6,9 +6,7 @@
 class versionManager{
 	public:
 		static void downloadVersionList();
-
 		static nlohmann::json getLatestManifest(bool snapshot);
-
 		static nlohmann::json getVersionManifest(std::string version);
 
 	private:

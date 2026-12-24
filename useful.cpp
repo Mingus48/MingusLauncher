@@ -7,6 +7,7 @@
 #include <fstream>
 #include <openssl\sha.h>
 #include <sstream>
+#include "useful.h"
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -15,6 +16,7 @@ using std::vector;
 using std::cout;
 
 /// <summary>
+/// needs actual os newer script!!!
 /// needs better download + errors
 /// </summary>
 
@@ -58,4 +60,17 @@ string downloadToFile(string filePath, cpr::Url url, string hash){
 
 string downloadToFile(string filePath, cpr::Url url){
 	return downloadToFile(filePath, url, "none");
+}
+
+string os::osType = "none set";
+string os::archType = "none set";
+
+void os::osSetup(){
+	osType = "windows";
+	archType = "x64";
+}
+
+bool os::isNewerThan(string version){
+	//needs actual script
+	return true;
 }

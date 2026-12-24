@@ -6,9 +6,11 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <unordered_map>
 #include "versionManager.h"
 #include "assetManager.h"
 #include "librarian.h"
+#include "javaDictator.h"
 #include "useful.h"
 
 namespace fs = std::filesystem;
@@ -25,37 +27,23 @@ using std::cout;
 
 int main(){
 	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
-	/*versionManager::downloadVersionList();
+	os::osSetup();
+	versionManager::downloadVersionList();
 	json manifest = versionManager::getLatestManifest(false);
 	cout << "Secured Manifest\n";
-	assetManager::downloadAssetIdx(manifest);
+	/*assetManager::downloadAssetIdx(manifest);
 	assetManager::downloadAssets(manifest);
 	assetManager::downloadLoggingXML(manifest);
 	cout << "Secured Assets\n";
 	librarian::setOS();
 	librarian::downloadLibraries(manifest);
 	cout << "Secured Libraries\n";*/
-	cpr::Response r = cpr::Get(cpr::Url{"https://piston-meta.mojang.com/v1/packages/d441e0e6d05f3cb87d3c522fa257734ea3c4260c/manifest.json"});
+	/*cpr::Response r = cpr::Get(cpr::Url{"https://piston-meta.mojang.com/v1/packages/d441e0e6d05f3cb87d3c522fa257734ea3c4260c/manifest.json"});
 	json jreManifest = json::parse(r.text);
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\jre");
-	for(auto j : jreManifest["files"].items()){
-		json fileSpecs = j.value();
-		string name = j.key();
-		if(fileSpecs["type"] == "directory"){
-			if(!fs::directory_entry(name).exists()){
-				fs::create_directory(name);
-			}
-		}else if(fileSpecs["type"] == "file"){
-			string url = fileSpecs["downloads"]["raw"]["url"];
-			string hash = fileSpecs["downloads"]["raw"]["sha1"];
-			if(!fs::directory_entry(name).exists()){
-				downloadToFile(name, url, hash);
-			} else if(hashFile(name) != hash){
-				downloadToFile(name, url, hash);
-			}
-		} else{
-			cout << "Unknown file type in JRE\n";
-		}
-	}
+	javaDictator::downloadJRE(jreManifest);
+	cout << "Secured JRE\n";*/
+	javaDictator::setupFeatureList(manifest);
+	javaDictator::setupSubList(manifest);
+	//javaDictator::setupFeatureList(manifest);
 	return 0;
 }

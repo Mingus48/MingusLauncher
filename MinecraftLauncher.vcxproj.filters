@@ -30,6 +30,9 @@
     <ClCompile Include="librarian.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="javaDictator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="versionManager.h">
@@ -42,6 +45,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="librarian.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="javaDictator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
