@@ -139,6 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="apiChecker.cpp" />
     <ClCompile Include="assetManager.cpp" />
     <ClCompile Include="javaDictator.cpp" />
     <ClCompile Include="librarian.cpp" />
@@ -147,6 +148,7 @@
     <ClCompile Include="versionManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="apiChecker.h" />
     <ClInclude Include="assetManager.h" />
     <ClInclude Include="javaDictator.h" />
     <ClInclude Include="librarian.h" />

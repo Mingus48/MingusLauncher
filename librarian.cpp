@@ -22,7 +22,7 @@ void librarian::setOS(){
 }
 
 void librarian::downloadLibraries(json manifest){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
+	fs::current_path(homePath);
 	if(!fs::directory_entry("libraries").exists()){
 		fs::create_directory("libraries");
 	}
@@ -40,7 +40,7 @@ void librarian::downloadLibraries(json manifest){
 }
 
 void librarian::downloadLib(string path, string url, string hash){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\libraries");
+	fs::current_path(homePath.string() + "/libraries");
 	while(path.find('/') != string::npos){
 		string dir = path.substr(0, path.find('/'));
 		path = path.substr(path.find('/') + 1);

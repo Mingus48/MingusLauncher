@@ -21,7 +21,7 @@ using std::cout;
 cpr::Url versionManifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 void versionManager::downloadVersionList(){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
+	fs::current_path(homePath);
 	fs::directory_entry dir("versions");
 	if(!dir.exists()){
 		fs::create_directory("versions");
@@ -45,8 +45,8 @@ json versionManager::getLatestManifest(bool snapshot){
 
 json versionManager::getVersionManifest(string version){
 	//make sure version is a real version before creating files
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\versions");
-	std::ifstream mainList("C:\\Users\\Prahlad P\\C++\\test\\versions\\versionManifest.json");
+	fs::current_path(homePath.string() + "/versions");
+	std::ifstream mainList("versionManifest.json");
 	json doc = json::parse(mainList);
 	mainList.close();
 

@@ -1,12 +1,15 @@
 #pragma once
 #include <string>
 #include <cpr/cpr.h>
+#include <filesystem>
 
 std::string hashFile(std::string fileName);
 
 std::string downloadToFile(std::string filePath, cpr::Url url, std::string hash);
 
 std::string downloadToFile(std::string filePath, cpr::Url url);
+
+static std::filesystem::path homePath = std::filesystem::path("C:\\Users\\Prahlad P\\C++\\test");
 
 class os{
 	public:

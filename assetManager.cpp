@@ -15,7 +15,7 @@ using std::cout;
 cpr::Url assetUrl = "https://resources.download.minecraft.net";
 
 void assetManager::downloadAssetIdx(json manifest){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
+	fs::current_path(homePath);
 	if(!fs::directory_entry("assets").exists()){
 		fs::create_directory("assets");
 	}
@@ -35,18 +35,18 @@ void assetManager::downloadAssetIdx(json manifest){
 }
 
 void assetManager::downloadAssets(json manifest){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\assets\\indexes");
+	fs::current_path(homePath.string() + "/assets/indexes");
 	std::ifstream fin(manifest["assets"].get<string>() + ".json");
 	json assetIdx = json::parse(fin);
 	fin.close();
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\assets");
+	fs::current_path(homePath.string() + "/assets");
 	if(!fs::directory_entry("objects").exists()){
 		fs::create_directory("objects");
 	}
 	fs::current_path("objects");
 	json assetList = assetIdx["objects"].get<json>();
 	for(auto j : assetList.items()){
-		fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\assets\\objects");
+		fs::current_path(homePath.string() + "/assets/objects");
 		json asset = j.value();
 		string hash = asset["hash"];
 		string folder = hash.substr(0, 2);
@@ -64,7 +64,7 @@ void assetManager::downloadAssets(json manifest){
 }
 
 void assetManager::downloadLoggingXML(json manifest){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test\\assets");
+	fs::current_path(homePath.string() + "/assets");
 	if(!fs::directory_entry("log_configs").exists()){
 		fs::create_directory("log_configs");
 	}

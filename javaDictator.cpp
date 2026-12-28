@@ -4,6 +4,7 @@
 #include <string>
 #include <filesystem>
 #include "useful.h"
+#include "apiChecker.h"
 #include "javaDictator.h"
 
 namespace fs = std::filesystem;
@@ -27,19 +28,30 @@ void javaDictator::setupFeatureList(json manifest){
 
 void javaDictator::setupSubList(json manifest){
 	subList["version_name"] = manifest["id"];
-	subList["game_directory"] = "C:/Users/Prahlad P/C++/test";
-	subList["assets_root"] = "C:/Users/Prahlad P/C++/test/assets";
 	subList["assets_index_name"] = manifest["assetIndex"]["id"];
 	subList["version_type"] = manifest["type"];
-	subList["natives_directory"] = "C:/Users/Prahlad P/C++/test/assets/bin";
+
+	subList["game_directory"] = homePath.string();
+	subList["assets_root"] = homePath.string() + "/assets";
+	subList["natives_directory"] = homePath.string() + "/bin";
+
 	subList["launcher_name"] = "Mingus Launcher";
 	subList["launcher_version"] = "unreleased";
+	subList["clientid"] = "6c36b9e4 - afe8 - 4089 - b7b9 - 1d8fa610b7ba";
+
 	subList["classpath"] = "";
+
+	string mcToken = apiChecker::getMinecraftToken();
+	json profile = apiChecker::getProfile(mcToken);
+	subList["auth_player_name"] = profile["name"];
+	subList["auth_uuid"] = profile["id"];
+	subList["auth_access_token"] = mcToken;
+	subList["auth_xuid"] = apiChecker::getXUID();
 	cout << "Sub List:\n" << subList.dump(2) << "\n\n";
 }
 
 void javaDictator::downloadJRE(json jreManifest){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
+	fs::current_path(homePath);
 	if(!fs::directory_entry("jre").exists()){
 		fs::create_directory("jre");
 	}

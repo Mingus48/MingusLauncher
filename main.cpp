@@ -6,11 +6,14 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
-#include <unordered_map>
+#include <thread>
+#include <chrono>
+#include <utility>
 #include "versionManager.h"
 #include "assetManager.h"
 #include "librarian.h"
 #include "javaDictator.h"
+#include "apiChecker.h"
 #include "useful.h"
 
 namespace fs = std::filesystem;
@@ -26,11 +29,11 @@ using std::cout;
 /// </summary>
 
 int main(){
-	fs::current_path("C:\\Users\\Prahlad P\\C++\\test");
+	fs::current_path(homePath);
 	os::osSetup();
 	versionManager::downloadVersionList();
 	json manifest = versionManager::getLatestManifest(false);
-	cout << "Secured Manifest\n";
+	//cout << "Secured Manifest\n";
 	/*assetManager::downloadAssetIdx(manifest);
 	assetManager::downloadAssets(manifest);
 	assetManager::downloadLoggingXML(manifest);
@@ -44,6 +47,5 @@ int main(){
 	cout << "Secured JRE\n";*/
 	javaDictator::setupFeatureList(manifest);
 	javaDictator::setupSubList(manifest);
-	//javaDictator::setupFeatureList(manifest);
 	return 0;
 }
