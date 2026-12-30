@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include "useful.h"
+#include "javaDictator.h"
 #include "assetManager.h"
 
 namespace fs = std::filesystem;
@@ -72,9 +73,10 @@ void assetManager::downloadLoggingXML(json manifest){
 	string name = manifest["logging"]["client"]["file"]["id"];
 	string url = manifest["logging"]["client"]["file"]["url"];
 	string hash = manifest["logging"]["client"]["file"]["sha1"];
+	javaDictator::addLoggingArg(manifest["logging"]["client"]["argument"], homePath.string() + "/assets/log_configs/" + name);
 	if(!fs::directory_entry(name).exists()){
 		downloadToFile(name, url, hash);
-	} else if(hashFile(name) != hash){
+	}else if(hashFile(name) != hash){
 		downloadToFile(name, url, hash);
 	}
 }

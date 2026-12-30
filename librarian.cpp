@@ -2,12 +2,14 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <filesystem>
+#include <vector>
 #include "librarian.h"
 #include "useful.h"
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
 using std::string;
+using std::vector;
 using std::cout;
 
 /// <summary>
@@ -15,11 +17,7 @@ using std::cout;
 /// Needs way better rules checking!!!
 /// </summary>
 
-string librarian::osType = "";
-
-void librarian::setOS(){
-	librarian::osType = "windows";
-}
+vector<string> librarian::libs;
 
 void librarian::downloadLibraries(json manifest){
 	fs::current_path(homePath);
@@ -30,7 +28,7 @@ void librarian::downloadLibraries(json manifest){
 	for(json lib : manifest["libraries"]){
 		json libFile = lib["downloads"]["artifact"];
 		if(lib.contains("rules")){
-			if(lib["rules"][0]["os"]["name"].get<string>() == librarian::osType){
+			if(lib["rules"][0]["os"]["name"].get<string>() == os::osType){
 				downloadLib(libFile["path"], libFile["url"], libFile["sha1"]);
 			}
 		}else{
@@ -40,6 +38,7 @@ void librarian::downloadLibraries(json manifest){
 }
 
 void librarian::downloadLib(string path, string url, string hash){
+	libs.push_back(path);
 	fs::current_path(homePath.string() + "/libraries");
 	while(path.find('/') != string::npos){
 		string dir = path.substr(0, path.find('/'));

@@ -21,6 +21,10 @@ string apiChecker::oauthAccessToken = "";
 string apiChecker::oauthRefreshToken = "";
 string apiChecker::uHash = "";
 
+/// <summary>
+/// needs better way to handle token so multiple same requests are not used
+/// </summary>
+
 string apiChecker::getOauthToken(){
 	using namespace std::chrono;
 	using namespace std::chrono_literals;

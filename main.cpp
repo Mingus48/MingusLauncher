@@ -9,6 +9,7 @@
 #include <thread>
 #include <chrono>
 #include <utility>
+#include <cstdlib>
 #include "versionManager.h"
 #include "assetManager.h"
 #include "librarian.h"
@@ -31,21 +32,54 @@ using std::cout;
 int main(){
 	fs::current_path(homePath);
 	os::osSetup();
+
 	versionManager::downloadVersionList();
 	json manifest = versionManager::getLatestManifest(false);
-	//cout << "Secured Manifest\n";
-	/*assetManager::downloadAssetIdx(manifest);
+	cout << "Secured Manifest\n";
+
+	assetManager::downloadAssetIdx(manifest);
 	assetManager::downloadAssets(manifest);
 	assetManager::downloadLoggingXML(manifest);
 	cout << "Secured Assets\n";
-	librarian::setOS();
+
 	librarian::downloadLibraries(manifest);
-	cout << "Secured Libraries\n";*/
-	/*cpr::Response r = cpr::Get(cpr::Url{"https://piston-meta.mojang.com/v1/packages/d441e0e6d05f3cb87d3c522fa257734ea3c4260c/manifest.json"});
+	cout << "Secured Libraries\n";
+
+	cpr::Response r = cpr::Get(cpr::Url{"https://piston-meta.mojang.com/v1/packages/d441e0e6d05f3cb87d3c522fa257734ea3c4260c/manifest.json"});
 	json jreManifest = json::parse(r.text);
 	javaDictator::downloadJRE(jreManifest);
-	cout << "Secured JRE\n";*/
+	cout << "Secured JRE\n";
+
 	javaDictator::setupFeatureList(manifest);
 	javaDictator::setupSubList(manifest);
+	for(auto j : manifest["arguments"].items()){
+		javaDictator::getArgs(j.key(), j.value());
+	}
+
+	string jvm;
+	string gm;
+	for(string s : javaDictator::defaultJvm){
+		jvm += "\"" + s + "\" ";
+	}
+	for(string s : javaDictator::game){
+		gm += "\"" + s + "\" ";
+	}
+	for(string s : javaDictator::jvm){
+		jvm += "\"" + s + "\" ";
+	}
+	string cmd = jvm + manifest["mainClass"].get<string>() + " " + gm;
+	int status;
+	if(os::osType == "windows"){
+		fs::current_path(homePath);
+		std::ofstream fout("launchGame.txt");
+		fout << cmd;
+		fout.close();
+		cmd = "\"\"" + homePath.string() + "/jre/bin/java.exe\" @\"" + homePath.string() + "/launchGame.txt\"\"";
+		status = std::system(cmd.c_str());
+	}else{
+		cmd = "\"" + homePath.string() + "/jre/bin/java.exe\" " + cmd;
+		status = std::system(cmd.c_str());
+	}
+	cout << status << "\n";
 	return 0;
 }
