@@ -13,6 +13,7 @@ Resources:
   - https://minecraft.wiki/w/Microsoft_authentication
   - https://minecraft.wiki/w/Client.json
   - https://minecraft.wiki/w/.minecraft
+  - https://minecraft.wiki/w/Mojang_API
 
 Libraries used:
 
