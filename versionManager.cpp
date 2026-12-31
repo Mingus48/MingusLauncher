@@ -19,8 +19,9 @@ using std::cout;
 /// </summary>
 
 cpr::Url versionManifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+cpr::Url jreManifest = "https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json";
 
-void versionManager::downloadVersionList(){
+void versionManager::downloadVersionListAndJavaRuntime(){
 	fs::current_path(homePath);
 	fs::directory_entry dir("versions");
 	if(!dir.exists()){
@@ -28,6 +29,7 @@ void versionManager::downloadVersionList(){
 	}
 	fs::current_path("versions");
 	downloadToFile("versionManifest.json", versionManifest);
+	downloadToFile("jreManifest.json", jreManifest);
 }
 
 json versionManager::getLatestManifest(bool snapshot){

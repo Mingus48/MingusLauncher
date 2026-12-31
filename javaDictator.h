@@ -10,6 +10,7 @@ class javaDictator{
 		static void setupFeatureList(nlohmann::json manifest);
 		static void setupSubList(nlohmann::json manifest);
 		static void addLoggingArg(std::string arg, std::string path);
+		static nlohmann::json getJREManifest(nlohmann::json manifest);
 		static std::vector<std::string> defaultJvm;
 		static std::vector<std::string> game;
 		static std::vector<std::string> jvm;

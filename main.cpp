@@ -10,6 +10,7 @@
 #include <chrono>
 #include <utility>
 #include <cstdlib>
+#include <cassert>
 #include "versionManager.h"
 #include "assetManager.h"
 #include "librarian.h"
@@ -33,7 +34,7 @@ int main(){
 	fs::current_path(homePath);
 	os::osSetup();
 
-	versionManager::downloadVersionList();
+	versionManager::downloadVersionListAndJavaRuntime();
 	json manifest = versionManager::getLatestManifest(false);
 	cout << "Secured Manifest\n";
 
@@ -45,8 +46,7 @@ int main(){
 	librarian::downloadLibraries(manifest);
 	cout << "Secured Libraries\n";
 
-	cpr::Response r = cpr::Get(cpr::Url{"https://piston-meta.mojang.com/v1/packages/d441e0e6d05f3cb87d3c522fa257734ea3c4260c/manifest.json"});
-	json jreManifest = json::parse(r.text);
+	json jreManifest = javaDictator::getJREManifest(manifest);
 	javaDictator::downloadJRE(jreManifest);
 	cout << "Secured JRE\n";
 

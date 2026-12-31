@@ -3,6 +3,8 @@
 #include <vector>
 #include <string>
 #include <filesystem>
+#include <fstream>
+#include <cassert>
 #include "useful.h"
 #include "apiChecker.h"
 #include "librarian.h"
@@ -27,7 +29,6 @@ void javaDictator::setupFeatureList(json manifest){
 	featureList["is_quick_play_singleplayer"] = false;
 	featureList["is_quick_play_multiplayer"] = false;
 	featureList["is_quick_play_realms"] = false;
-	cout << "Feature List:\n" << featureList.dump(2) << "\n\n";
 }
 
 void javaDictator::setupSubList(json manifest){
@@ -51,7 +52,43 @@ void javaDictator::setupSubList(json manifest){
 	subList["auth_uuid"] = profile["id"];
 	subList["auth_access_token"] = mcToken;
 	subList["auth_xuid"] = apiChecker::getXUID();
-	cout << "Sub List:\n" << subList.dump(2) << "\n\n";
+}
+
+json javaDictator::getJREManifest(json manifest){
+	string component = manifest["javaVersion"]["component"];
+	fs::current_path(homePath.string() + "/versions");
+	std::ifstream fin("jreManifest.json");
+	json jreList = json::parse(fin);
+	fin.close();
+	string computer;
+	if(os::osType == "windows"){
+		#if defined(_M_IX86)
+			computer = "windows-x86";
+		#elif defined(_M_ARM64)
+			computer = "windows-arm64";
+		#elif defined(_M_X64)
+			computer = "windows-x64";
+		#endif
+	}else if(os::osType == "linux"){
+		#if defined(__x86_64__) || defined(__aarch64__)
+			computer = "linux";
+		#elif defined(__i386__)
+			computer = "linux-i386";
+		#endif
+	}else if(os::osType == "osx"){
+		#if defined(__x86_64__)
+			computer = "mac-os";
+		#elif defined(__aarch64__)
+			computer = "mac-os-arm64";
+		#endif
+	}
+	assert(computer != "" && "Computer type not found for Java Runtime");
+	assert(jreList.contains(computer) && "JRE manifest does not contain the computer type");
+	vector<json> runtime = jreList[computer][component];
+	assert(!runtime.empty() && "No java runtime found for this computer type");
+	string url = runtime.at(0)["manifest"]["url"];
+	cpr::Response r = cpr::Get(cpr::Url{url});
+	return json::parse(r.text);
 }
 
 void javaDictator::downloadJRE(json jreManifest){
@@ -148,14 +185,11 @@ bool javaDictator::rulesCheck(json rules){
 			for(auto j : rule["features"].items()){
 				feat = j.key();
 			}
-			cout << "maybe";
 			if(!featureList.contains(feat)){
 				cout << "Feature list does not contain required feature";
 				int x = 0;
 				int y = 1 / x;
-			cout << "maybe";
 			}
-			cout << "maybe";
 			bool supportsFeature = featureList[feat] == rule["features"][feat];
 			if(supportsFeature){
 				return rule["action"] == "allow";
@@ -177,14 +211,12 @@ string javaDictator::getClasspaths(json manifest){
 	for(string str : librarian::libs){
 		cp += sep + homePath.string() + "/libraries/" + str;
 	}
-	cout << cp << "\n";
 	return cp;
 }
 
 string javaDictator::subArg(string arg){
 	while(arg.find("$") != string::npos){
 		string sub = arg.substr(arg.find("{") + 1, arg.find("}") - (arg.find("{") + 1));
-		cout << arg << " " << arg.find("{") << " " << arg.find("}") << "\n";
 		if(!subList.contains(sub)){
 			cout << "Error: Sub arg " << sub << " not in sub list\n";
 			int x = 0;

@@ -62,12 +62,26 @@ string downloadToFile(string filePath, cpr::Url url){
 	return downloadToFile(filePath, url, "none");
 }
 
-string os::osType = "none set";
-string os::archType = "none set";
+string os::osType = "";
+string os::archType = "";
 
 void os::osSetup(){
+#if defined(_WIN32)
 	osType = "windows";
+#elif defined(__APPLE__)
+	osType = "osx";
+#elif defined(__linux__)
+	osType = "linux";
+#else	
+	#error "Error: OS type not found"
+#endif
+#if defined(_WIN64) || defined(__x86_64__) || defined(__aarch64__)
 	archType = "x64";
+#elif defined(_M_IX86) || defined(__i386__) || defined(__arm__)
+	archType = "x86";
+#else
+	#error "Error: Arch type not found"
+#endif
 }
 
 bool os::isNewerThan(string version){
