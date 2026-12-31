@@ -9,6 +9,7 @@
 #include <thread>
 #include <chrono>
 #include <cassert>
+#include <stdexcept>
 #include "useful.h"
 #include "apiChecker.h"
 
@@ -21,8 +22,10 @@ using std::vector;
 using std::cout;
 
 /// <summary>
-/// needs better way to handle token so multiple same requests are not used
+/// needs actuall errors
 /// </summary>
+
+json apiChecker::profile;
 
 string apiChecker::getOauthToken(){
 	json tokensJson;
@@ -66,7 +69,7 @@ json apiChecker::newOauthToken(){
 	cpr::Response r = cpr::Post(authUrl, authPayload);
 	json authResp = json::parse(r.text);
 	
-	cout << authResp["verification_uri"].get<string>() << "?otc=" << authResp["user_code"].get<string>() << "\n";
+	cout << authResp["verification_uri"].get<string>() << "\nCode: " << authResp["user_code"].get<string>() << "\n";
 	string userCode = authResp["user_code"];
 	string deviceCode = authResp["device_code"];
 	int interval = authResp["interval"];
@@ -81,16 +84,12 @@ json apiChecker::newOauthToken(){
 		oauthResp = json::parse(r.text);
 		if(oauthResp.contains("error")){
 			if(oauthResp["error"].get<string>() != "authorization_pending"){
-				cout << "Error: " << oauthResp["error"] << " is unexpected\n";
-				int x = 0;
-				int y = 1 / x;
+				throw std::runtime_error("Oauth response error " + oauthResp["error"].get<string>() + " is unexpected");
 			}
-		} else if(oauthResp.contains("access_token")){
+		}else if(oauthResp.contains("access_token")){
 			notRecievedToken = false;
-		} else{
-			cout << "Error: expected access token or error, but got this instead: " << oauthResp.dump(2) << "\n";
-			int x = 0;
-			int y = 1 / x;
+		}else{
+			throw std::runtime_error("Error: expected access token or error, but got this instead: " + oauthResp.dump(2));
 		}
 	}
 	return oauthResp;
@@ -101,7 +100,6 @@ json apiChecker::refreshOauthToken(string refreshToken){
 	cpr::Payload tokenPayload{{"client_id", "6c36b9e4-afe8-4089-b7b9-1d8fa610b7ba"}, {"scope", "XboxLive.signin offline_access"}, {"refresh_token", refreshToken}, {"grant_type", "refresh_token"}};
 	cpr::Response r = cpr::Post(tokenUrl, tokenPayload);
 	json oauthResp = json::parse(r.text);
-	cout << oauthResp.dump(2) << "\n";
 	return oauthResp;
 }
 
@@ -135,7 +133,6 @@ string apiChecker::getXboxLiveToken(){
 	cpr::Body body = bodyJSON.dump();
 	cpr::Response r = cpr::Post(url, head, body);
 	json liveResp = json::parse(r.text);
-	cout << json::parse(r.text).dump(2) << "\n";
 
 	xboxLiveTokens["access"] = liveResp["Token"];
 	xboxLiveTokens["userHash"] = liveResp["DisplayClaims"]["xui"][0]["uhs"];
@@ -182,7 +179,6 @@ string apiChecker::getXSTSToken(){
 	cpr::Body body = bodyJSON.dump();
 	cpr::Response r = cpr::Post(url, head, body);
 	json xstsResp = json::parse(r.text);
-	cout << xstsResp.dump(2) << "\n";
 
 	xstsTokens["access"] = xstsResp["Token"];
 	time_point<system_clock, seconds> expireTime;
@@ -230,7 +226,6 @@ string apiChecker::getMinecraftToken(){
 	cpr::Body body = bodyJSON.dump();
 	cpr::Response r = cpr::Post(url, head, body);
 	json mcResp = json::parse(r.text);
-	cout << mcResp.dump(2) << "\n";
 
 	mcTokens["access"] = mcResp["access_token"];
 	time_point<system_clock, seconds> expireTime = floor<seconds>(system_clock::now() + seconds(mcResp["expires_in"].get<int>()));
@@ -266,7 +261,6 @@ string apiChecker::getXUID(){
 	cpr::Body body = bodyJSON.dump();
 	cpr::Response r = cpr::Post(url, head, body);
 	json xuidResp = json::parse(r.text);
-	cout << xuidResp.dump(2) << "\n";
 
 	tokensJson["xuid"] = xuidResp["DisplayClaims"]["xui"][0]["xid"];
 	std::ofstream fout(homePath.string() + "/tokens.json");
@@ -275,19 +269,40 @@ string apiChecker::getXUID(){
 	return xuidResp["DisplayClaims"]["xui"][0]["xid"];
 }
 
-json apiChecker::getProfile(string mcToken){
+json apiChecker::getProfile(){
+	if(!profile.empty()){
+		return profile;
+	}
+	string mcToken = getMinecraftToken();
 	cpr::Url url = "https://api.minecraftservices.com/minecraft/profile";
 	cpr::Header head{{"Authorization", "Bearer " + mcToken}};
 	cpr::Response r = cpr::Get(url, head);
-	cout << r.text << " txt\n";
-	json profile = json::parse(r.text);
+	profile = json::parse(r.text);
 	return profile;
 }
 
-bool apiChecker::ownsTheGame(string mcToken){
-	cpr::Url url = "";
+bool apiChecker::ownsTheGame(){
+	string mcToken = getMinecraftToken();
+	json playerProfile = getProfile();
+	string uuid = playerProfile["id"];
+	cpr::Url url = "https://api.minecraftservices.com/entitlements/license";
 	cpr::Header head{{"Authorization", "Bearer " + mcToken}};
-	cpr::Response r = cpr::Get(url, head);
-	cout << r.text << " txt\n";
-	return true;
+	cpr::Parameters params{{"requestId", uuid}};
+	cpr::Response r = cpr::Get(url, head, params);
+	if(!r.text.empty()){
+		json resp = json::parse(r.text);
+		bool hasProduct = false;
+		bool hasGame = false;
+		vector<json> items = resp["items"].get<vector<json>>();
+		for(json j : items){
+			if(j["name"] == "product_minecraft"){
+				hasProduct = true;
+			}
+			if(j["name"] == "game_minecraft"){
+				hasGame = true;
+			}
+		}
+		return hasProduct && hasGame;
+	}
+	return false;
 }

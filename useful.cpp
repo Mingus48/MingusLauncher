@@ -7,6 +7,7 @@
 #include <fstream>
 #include <openssl\sha.h>
 #include <sstream>
+#include <stdexcept>
 #include "useful.h"
 
 namespace fs = std::filesystem;
@@ -17,7 +18,7 @@ using std::cout;
 
 /// <summary>
 /// needs actual os newer script!!!
-/// needs better download + errors
+/// needs better download
 /// </summary>
 
 string hashFile(string fileName){
@@ -43,11 +44,7 @@ string downloadToFile(string filePath, cpr::Url url, string hash){
 	if(hash != "none"){
 		string resultHash = hashFile(filePath + "1");
 		if(resultHash != hash){
-			//give error
-			cout << "File at " << filePath << " with url " << url << " had different hash\n";
-			cout << "Expected Hash: " << hash << "\nResult Hash: " << resultHash << "\n";
-			int x = 0;
-			int y = 1 / x;
+			throw std::runtime_error("File at " + filePath + " with url " + url.str() + " had different hash than expected");
 		}
 	}
 	fs::rename(filePath + "1", filePath);
@@ -58,8 +55,12 @@ string downloadToFile(string filePath, cpr::Url url, string hash){
 	return output.str();
 }
 
-string downloadToFile(string filePath, cpr::Url url){
-	return downloadToFile(filePath, url, "none");
+void checkAndDownloadFile(string filePath, cpr::Url url, string hash){
+	if(!fs::directory_entry(filePath).exists()){
+		downloadToFile(filePath, url, hash);
+	}else if(hashFile(filePath) != hash){
+		downloadToFile(filePath, url, hash);
+	}
 }
 
 string os::osType = "";

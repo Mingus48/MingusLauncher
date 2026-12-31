@@ -5,6 +5,7 @@
 #include <string>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include "versionManager.h"
 #include "useful.h"
 
@@ -14,19 +15,12 @@ using std::string;
 using std::vector;
 using std::cout;
 
-/// <summary>
-/// Needs errors
-/// </summary>
-
 cpr::Url versionManifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 cpr::Url jreManifest = "https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json";
 
 void versionManager::downloadVersionListAndJavaRuntime(){
 	fs::current_path(homePath);
-	fs::directory_entry dir("versions");
-	if(!dir.exists()){
-		fs::create_directory("versions");
-	}
+	fs::create_directory("versions");
 	fs::current_path("versions");
 	downloadToFile("versionManifest.json", versionManifest);
 	downloadToFile("jreManifest.json", jreManifest);
@@ -54,9 +48,7 @@ json versionManager::getVersionManifest(string version){
 
 	vector<json> versionList = doc["versions"].get<vector<json>>();
 	int idx = findVersion(version, versionList);
-	if(!fs::directory_entry(version).exists()){
-		fs::create_directory(version);
-	}
+	fs::create_directory(version);
 	fs::current_path(version);
 	json manifestWanted;
 
@@ -68,17 +60,12 @@ json versionManager::getVersionManifest(string version){
 		manifestWanted = manifest;
 	}else{
 		string vUrl = versionList[idx]["url"];
-		cpr::Url versionUrl = vUrl;
-		manifestWanted = json::parse(downloadToFile(version + ".json", versionUrl, hash));
+		manifestWanted = json::parse(downloadToFile(version + ".json", vUrl, hash));
 	}
 
 	string jarUrl = manifestWanted["downloads"]["client"]["url"].get<string>();
 	string jarHash = manifestWanted["downloads"]["client"]["sha1"].get<string>();
-	if(!fs::directory_entry(version + ".jar").exists()){
-		downloadToFile(version + ".jar", jarUrl, jarHash);
-	} else if(hashFile(version + ".jar") != hash){
-		downloadToFile(version + ".jar", jarUrl, jarHash);
-	}
+	checkAndDownloadFile(version + ".jar", jarUrl, jarHash);
 	return manifestWanted;
 }
 
@@ -88,7 +75,5 @@ int versionManager::findVersion(string version, vector<json> versionList){
 			return i;
 		}
 	}
-	cout << "Version " << version << " does not exist, or could not be found\n";
-	//Give error
-	return -1;
+	throw std::runtime_error("Version " + version + " does not exist, or could not be found");
 }

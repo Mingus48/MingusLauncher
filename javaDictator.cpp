@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <cassert>
+#include <stdexcept>
 #include "useful.h"
 #include "apiChecker.h"
 #include "librarian.h"
@@ -36,7 +37,7 @@ void javaDictator::setupSubList(json manifest){
 	subList["assets_index_name"] = manifest["assetIndex"]["id"];
 	subList["version_type"] = manifest["type"];
 
-	subList["game_directory"] = homePath.string();
+	subList["game_directory"] = homePath.string() + "/game";
 	subList["assets_root"] = homePath.string() + "/assets";
 	subList["natives_directory"] = homePath.string() + "/bin";
 
@@ -47,7 +48,7 @@ void javaDictator::setupSubList(json manifest){
 	subList["classpath"] = javaDictator::getClasspaths(manifest);
 
 	string mcToken = apiChecker::getMinecraftToken();
-	json profile = apiChecker::getProfile(mcToken);
+	json profile = apiChecker::getProfile();
 	subList["auth_player_name"] = profile["name"];
 	subList["auth_uuid"] = profile["id"];
 	subList["auth_access_token"] = mcToken;
@@ -92,28 +93,18 @@ json javaDictator::getJREManifest(json manifest){
 }
 
 void javaDictator::downloadJRE(json jreManifest){
-	fs::current_path(homePath);
-	if(!fs::directory_entry("jre").exists()){
-		fs::create_directory("jre");
-	}
-	fs::current_path("jre");
+	fs::current_path(homePath.string() + "/runtime");
 	for(auto j : jreManifest["files"].items()){
 		json fileSpecs = j.value();
 		string name = j.key();
 		if(fileSpecs["type"] == "directory"){
-			if(!fs::directory_entry(name).exists()){
-				fs::create_directory(name);
-			}
+			fs::create_directory(name);
 		} else if(fileSpecs["type"] == "file"){
 			string url = fileSpecs["downloads"]["raw"]["url"];
 			string hash = fileSpecs["downloads"]["raw"]["sha1"];
-			if(!fs::directory_entry(name).exists()){
-				downloadToFile(name, url, hash);
-			} else if(hashFile(name) != hash){
-				downloadToFile(name, url, hash);
-			}
+			checkAndDownloadFile(name, url, hash);
 		} else{
-			cout << "Unknown file type in JRE\n";
+			throw std::runtime_error("Unknown file type in JRE");
 		}
 	}
 }
@@ -186,9 +177,7 @@ bool javaDictator::rulesCheck(json rules){
 				feat = j.key();
 			}
 			if(!featureList.contains(feat)){
-				cout << "Feature list does not contain required feature";
-				int x = 0;
-				int y = 1 / x;
+				throw std::runtime_error("Feature list does not contain required feature");
 			}
 			bool supportsFeature = featureList[feat] == rule["features"][feat];
 			if(supportsFeature){
@@ -218,9 +207,7 @@ string javaDictator::subArg(string arg){
 	while(arg.find("$") != string::npos){
 		string sub = arg.substr(arg.find("{") + 1, arg.find("}") - (arg.find("{") + 1));
 		if(!subList.contains(sub)){
-			cout << "Error: Sub arg " << sub << " not in sub list\n";
-			int x = 0;
-			int y = 1 / x;
+			throw std::runtime_error("Error: Sub arg " + sub + " not in sub list");
 		}
 		arg = arg.substr(0, arg.find("$")) + subList[sub].get<string>() + arg.substr(arg.find("}") + 1);
 	}
@@ -230,4 +217,19 @@ string javaDictator::subArg(string arg){
 void javaDictator::addLoggingArg(string arg, string path){
 	subList["path"] = path;
 	jvm.push_back(subArg(arg));
+}
+
+string javaDictator::getCommand(json manifest){
+	string jvm;
+	string gm;
+	for(string str : javaDictator::defaultJvm){
+		jvm += "\"" + str + "\" ";
+	}
+	for(string str : javaDictator::game){
+		gm += "\"" + str + "\" ";
+	}
+	for(string str : javaDictator::jvm){
+		jvm += "\"" + str + "\" ";
+	}
+	return jvm + manifest["mainClass"].get<string>() + " " + gm;
 }

@@ -5,9 +5,9 @@
 
 std::string hashFile(std::string fileName);
 
-std::string downloadToFile(std::string filePath, cpr::Url url, std::string hash);
+std::string downloadToFile(std::string filePath, cpr::Url url, std::string hash = "none");
 
-std::string downloadToFile(std::string filePath, cpr::Url url);
+void checkAndDownloadFile(std::string filePath, cpr::Url url, std::string hash);
 
 static std::filesystem::path homePath = std::filesystem::path("C:/Users/Prahlad P/C++/test");
 

@@ -13,7 +13,6 @@ using std::vector;
 using std::cout;
 
 /// <summary>
-/// Still needs an actual os finder
 /// Needs way better rules checking!!!
 /// </summary>
 
@@ -21,9 +20,7 @@ vector<string> librarian::libs;
 
 void librarian::downloadLibraries(json manifest){
 	fs::current_path(homePath);
-	if(!fs::directory_entry("libraries").exists()){
-		fs::create_directory("libraries");
-	}
+	fs::create_directory("libraries");
 	fs::current_path("libraries");
 	for(json lib : manifest["libraries"]){
 		json libFile = lib["downloads"]["artifact"];
@@ -43,14 +40,8 @@ void librarian::downloadLib(string path, string url, string hash){
 	while(path.find('/') != string::npos){
 		string dir = path.substr(0, path.find('/'));
 		path = path.substr(path.find('/') + 1);
-		if(!fs::directory_entry(dir).exists()){
-			fs::create_directory(dir);
-		}
+		fs::create_directory(dir);
 		fs::current_path(dir);
 	}
-	if(!fs::directory_entry(path).exists()){
-		downloadToFile(path, url, hash);
-	}else if(hashFile(path) != hash){
-		downloadToFile(path, url, hash);
-	}
+	checkAndDownloadFile(path, url, hash);
 }

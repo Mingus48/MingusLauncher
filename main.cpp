@@ -8,9 +8,9 @@
 #include <sstream>
 #include <thread>
 #include <chrono>
-#include <utility>
 #include <cstdlib>
 #include <cassert>
+#include <stdexcept>
 #include "versionManager.h"
 #include "assetManager.h"
 #include "librarian.h"
@@ -33,6 +33,12 @@ using std::cout;
 int main(){
 	fs::current_path(homePath);
 	os::osSetup();
+	assert(apiChecker::ownsTheGame() && "Account does not own Minecraft Java");
+	fs::create_directory("versions");
+	fs::create_directory("assets");
+	fs::create_directory("libraries");
+	fs::create_directory("runtime");
+	fs::create_directory("bin");
 
 	versionManager::downloadVersionListAndJavaRuntime();
 	json manifest = versionManager::getLatestManifest(false);
@@ -56,28 +62,17 @@ int main(){
 		javaDictator::getArgs(j.key(), j.value());
 	}
 
-	string jvm;
-	string gm;
-	for(string s : javaDictator::defaultJvm){
-		jvm += "\"" + s + "\" ";
-	}
-	for(string s : javaDictator::game){
-		gm += "\"" + s + "\" ";
-	}
-	for(string s : javaDictator::jvm){
-		jvm += "\"" + s + "\" ";
-	}
-	string cmd = jvm + manifest["mainClass"].get<string>() + " " + gm;
+	string cmd = javaDictator::getCommand(manifest);
 	int status;
 	if(os::osType == "windows"){
 		fs::current_path(homePath);
 		std::ofstream fout("launchGame.txt");
 		fout << cmd;
 		fout.close();
-		cmd = "\"\"" + homePath.string() + "/jre/bin/java.exe\" @\"" + homePath.string() + "/launchGame.txt\"\"";
+		cmd = "\"\"" + homePath.string() + "/runtime/bin/java.exe\" @\"" + homePath.string() + "/launchGame.txt\"\"";
 		status = std::system(cmd.c_str());
 	}else{
-		cmd = "\"" + homePath.string() + "/jre/bin/java.exe\" " + cmd;
+		cmd = "\"" + homePath.string() + "/runtime/bin/java.exe\" " + cmd;
 		status = std::system(cmd.c_str());
 	}
 	cout << status << "\n";
