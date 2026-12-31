@@ -13,6 +13,8 @@ Resources:
   - https://minecraft.wiki/w/Microsoft_authentication
   - https://minecraft.wiki/w/Client.json
   - https://minecraft.wiki/w/.minecraft
+  - https://minecraft.wiki/w/Mojang_API
+  - https://minecraft.wiki/w/Java_Edition_client_command_line_arguments
 
 Libraries used:
 
