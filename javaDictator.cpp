@@ -37,7 +37,7 @@ void javaDictator::setupSubList(json manifest){
 	subList["assets_index_name"] = manifest["assetIndex"]["id"];
 	subList["version_type"] = manifest["type"];
 
-	subList["game_directory"] = homePath.string() + "/game";
+	subList["game_directory"] = homePath.string();
 	subList["assets_root"] = homePath.string() + "/assets";
 	subList["natives_directory"] = homePath.string() + "/bin";
 
